@@ -27,24 +27,63 @@ Lemma select_min_correct : forall l m, select_min l = Some m -> le_all m l.
 Proof.
   intros l m H. functional induction (select_min l). Admitted.
 
-(** A função principal [ss] recebe uma lista de naturais [l], e retorna uma permutação ordenada de [l]: *)
-  
-Fixpoint ss (l: list nat) :=
+(** Função auxiliar que remove a primeira ocorrência de x na lista l. *)
+
+Fixpoint remove_one (x: nat) (l: list nat) : list nat :=
+  match l with
+  | nil => nil
+  | h::tl => if h =? x then tl else h :: remove_one x tl
+  end.
+
+(** Lema auxiliar: remover um elemento presente diminui o tamanho da lista. *)
+
+Lemma remove_one_length: forall l x, In x l -> length (remove_one x l) < length l.
+Proof.
+  induction l as [|h tl IH].
+  - intros x H. inversion H.
+  - intros x H. simpl. destruct (h =? x) eqn:E.
+    + simpl. lia.
+    + simpl. apply Nat.succ_lt_mono. apply IH.
+      destruct H as [H1 | H2].
+      * apply Nat.eqb_neq in E. contradiction.
+      * exact H2.
+Qed.
+
+(** Lema auxiliar: o resultado de select_min pertence à lista original. *)
+
+Lemma select_min_in : forall l m, select_min l = Some m -> In m l.
+Proof.
+  intros l m H. functional induction (select_min l).
+  - discriminate.
+  - injection H. intros. subst. left. reflexivity.
+  - apply IHo in H. destruct H as [H1 | H2].
+    + left. exact H1.
+    + right. right. exact H2.
+  - apply IHo in H. destruct H as [H1 | H2].
+    + right. left. exact H1.
+    + right. right. exact H2.
+Qed.
+
+(** A função principal [ss] recebe uma lista de naturais [l], e retorna uma permutação ordenada de [l]. Corrigida para recursionar em [remove_one m l] em vez de [tl], garantindo que o mínimo encontrado seja de fato removido. *)
+
+Function ss (l: list nat) {measure length l} :=
   match l with
   | nil => nil
   | h::tl => match select_min l with
              | None => nil
-             | Some m => m::(ss tl)
+             | Some m => m :: ss (remove_one m l)
              end
   end.
+Proof.
+  intros l h tl Hl m Hm.
+  apply remove_one_length.
+  apply select_min_in.
+  exact Hm.
+Defined.
 
 (** A correção do algoritmo [ss] é obtida a partir da prova de que [ss] retorna uma permutação ordenada da lista de entrada. *)
 
-Theorem selectionsort_correct: forall l, Sorted le (ss l) /\ Permutation l (ss l)
-.
+Theorem selectionsort_correct: forall l, Sorted le (ss l) /\ Permutation l (ss l).
 Proof. Admitted.
 
 (** Repositório: %\url{https://github.com/flaviodemoura/selection_sort}% *)
-   
- 
-  
