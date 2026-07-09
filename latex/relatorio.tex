@@ -18,13 +18,111 @@
 \newcommand{\tto}{\twoheadrightarrow}
 \newcommand{\ott}{\twoheadleftarrow}
 
-\title{Formalização da correção do algoritmo Bubblesort}
-\author{Nome e matrícula}
+\title{Formalização da correção do algoritmo Selection Sort}
+\author{
+  Breno Temoteo de Queiroz Guimarães Elias  Matrícula 261012228 \\
+  Arthur de  Sá Antero  Matrícula 212006577 \\
+  Thiago Veras Rodrigues Queiroz  Matrícula 211055370
+}
 \date{\today}
 
 \begin{document}
 \maketitle
 
-\input{bubble_sort.v}
+\section{Introdução}
+
+Este relatório apresenta a formalização da correção do algoritmo Selection Sort no assistente de provas Rocq/Coq. O objetivo do projeto é provar que, para qualquer lista de números naturais, a função de ordenação definida retorna uma lista ordenada e que contém exatamente os mesmos elementos da lista original.
+
+Formalmente, o resultado principal demonstrado é:
+
+\[
+\forall l,\; Sorted\ le\ (ss\ l) \land Permutation\ l\ (ss\ l).
+\]
+
+Ou seja, a saída de \texttt{ss} é simultaneamente ordenada e uma permutação da entrada.
+
+\section{Função de seleção do mínimo}
+
+A função \texttt{select\_min} recebe uma lista de números naturais e retorna o menor elemento da lista, quando a lista é não vazia. Caso a lista seja vazia, a função retorna \texttt{None}.
+
+A principal propriedade demonstrada sobre essa função é que, se \texttt{select\_min l = Some m}, então \texttt{m} é menor ou igual a todos os elementos de \texttt{l}. Essa propriedade é expressa pelo lema:
+
+\[
+select\_min\_correct :
+\forall l\ m,\; select\_min\ l = Some\ m \rightarrow le\_all\ m\ l.
+\]
+
+Também foi provado que, se \texttt{select\_min l = Some m}, então \texttt{m} pertence à lista \texttt{l}. Esse resultado é necessário para justificar a remoção posterior de uma ocorrência de \texttt{m} da lista original.
+
+\section{Correção realizada na definição do Selection Sort}
+
+Durante o desenvolvimento, identificamos uma imprecisão na definição inicial do algoritmo. A versão original fazia a chamada recursiva sobre a cauda \texttt{tl} da lista. Entretanto, após selecionar o menor elemento \texttt{m} da lista completa \texttt{l}, a chamada recursiva correta deve ser feita sobre a lista original com uma ocorrência de \texttt{m} removida.
+
+A definição original podia perder elementos e duplicar outros. Por exemplo, para a lista \texttt{[3;1;2]}, o algoritmo poderia selecionar \texttt{1} como menor elemento, mas continuar a recursão sobre \texttt{[1;2]}, produzindo uma saída como \texttt{[1;1;2]}. Nesse caso, o elemento \texttt{3} é perdido e o elemento \texttt{1} é duplicado, violando a propriedade de permutação.
+
+Para corrigir esse problema, introduzimos a função auxiliar \texttt{remove\_one}, que remove exatamente uma ocorrência de um elemento da lista. Assim, a função principal \texttt{ss} foi definida de modo que, após selecionar o mínimo \texttt{m}, o algoritmo retorna:
+
+\[
+m :: ss\ (remove\_one\ m\ l).
+\]
+
+Essa alteração garante que a chamada recursiva é feita sobre a lista restante após a remoção do elemento já escolhido.
+
+\section{Prova de terminação}
+
+Como a função \texttt{ss} realiza chamada recursiva sobre \texttt{remove\_one m l}, foi necessário provar que essa lista tem tamanho estritamente menor que a lista original. Para isso, utilizamos o lema:
+
+\[
+remove\_one\_length :
+\forall l\ x,\; In\ x\ l \rightarrow length\ (remove\_one\ x\ l) < length\ l.
+\]
+
+Esse lema, junto com o fato de que o mínimo selecionado pertence à lista, permite justificar a terminação da função definida com \texttt{Function} e medida baseada no tamanho da lista.
+
+\section{Prova de ordenação}
+
+A prova de ordenação mostra que a saída de \texttt{ss} está sempre ordenada. O resultado principal dessa etapa é:
+
+\[
+ss\_sorted :
+\forall l,\; Sorted\ le\ (ss\ l).
+\]
+
+A ideia da prova é que, a cada passo, o menor elemento da lista é colocado na cabeça da saída. Como ele é menor ou igual a todos os elementos da lista restante, e como a chamada recursiva ordena essa lista restante, o resultado completo permanece ordenado.
+
+\section{Prova de permutação}
+
+Além de estar ordenada, a saída deve conter exatamente os mesmos elementos da entrada. Para isso, provamos inicialmente que, se um elemento \texttt{x} pertence a uma lista \texttt{l}, então a lista \texttt{l} é uma permutação de \texttt{x :: remove\_one x l}. Esse resultado é expresso pelo lema:
+
+\[
+remove\_one\_perm :
+\forall x\ l,\; In\ x\ l \rightarrow Permutation\ l\ (x :: remove\_one\ x\ l).
+\]
+
+Em seguida, provamos que a função \texttt{ss} preserva a permutação:
+
+\[
+ss\_permuta :
+\forall l,\; Permutation\ l\ (ss\ l).
+\]
+
+A prova segue por indução funcional sobre \texttt{ss}. No caso principal, usamos que o mínimo \texttt{m} pertence à lista original, aplicamos \texttt{remove\_one\_perm} e depois utilizamos a hipótese de indução para a chamada recursiva sobre \texttt{remove\_one m l}.
+
+\section{Teorema final de correção}
+
+Combinando a prova de ordenação e a prova de permutação, obtemos o teorema final:
+
+\[
+selectionsort\_correct :
+\forall l,\; Sorted\ le\ (ss\ l) \land Permutation\ l\ (ss\ l).
+\]
+
+Esse teorema estabelece formalmente a correção do Selection Sort: para toda lista de números naturais, a função \texttt{ss} retorna uma lista ordenada e que é uma permutação da lista de entrada.
+
+\section{Código formalizado}
+
+A seguir, incluímos o código formalizado em Rocq/Coq.
+
+\input{selection_sort.v}
 
 \end{document}
