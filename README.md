@@ -41,11 +41,14 @@ selection_sort/
 | `ss`                    | Function | Selection Sort corrigido                                   |
 | `select_min_correct`    | Lemma    | O resultado de `select_min` é mínimo de todos os elementos |
 | `select_min_in`         | Lemma    | O resultado de `select_min` pertence à lista               |
+| `select_min_nonempty`   | Lemma    | Lista não vazia possui mínimo retornado por `select_min`   |
 | `remove_one_length`     | Lemma    | Remover um elemento diminui o tamanho da lista             |
+| `remove_one_perm`       | Lemma    | Remoção de uma ocorrência preserva a permutação            |
 | `remove_one_sublist`    | Lemma    | Elementos de `remove_one x l` pertencem a `l`              |
 | `le_all_remove_one`     | Lemma    | Minimalidade preservada após remoção                       |
 | `le_all_ss`             | Lemma    | Minimalidade preservada após `ss`                          |
 | `ss_sorted`             | Lemma    | `ss l` está sempre ordenado                                |
+| `ss_permuta`            | Lemma    | `ss l` é uma permutação de `l`                             |
 | `selectionsort_correct` | Theorem  | `ss l` é ordenado e é permutação de `l`                    |
 
 ---
