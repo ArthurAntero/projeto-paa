@@ -79,6 +79,39 @@ Proof.
     + right. right. exact H2.
 Qed.
 
+Lemma select_min_nonempty : forall l,
+  l <> nil -> exists m, select_min l = Some m.
+Proof.
+  intros l Hnn.
+  functional induction (select_min l).
+  - contradiction.
+  - exists h. reflexivity.
+  - apply IHo. discriminate.
+  - apply IHo. discriminate.
+Qed.
+
+Lemma remove_one_perm : forall x l,
+  In x l -> Permutation l (x :: remove_one x l).
+Proof.
+  intros x l H.
+  induction l as [| h tl IH].
+  - contradiction.
+  - simpl in *.
+    destruct (h =? x) eqn:E.
+    + apply Nat.eqb_eq in E.
+      subst.
+      apply Permutation_refl.
+    + destruct H as [H | H].
+      * subst.
+        apply Nat.eqb_neq in E.
+        contradiction.
+      * specialize (IH H).
+        transitivity (h :: x :: remove_one x tl).
+        -- apply perm_skip.
+           exact IH.
+        -- apply perm_swap.
+Qed.
+
 Function ss (l: list nat) {measure length l} :=
   match l with
   | nil => nil
@@ -139,7 +172,37 @@ Proof.
       * constructor. apply Hle. left. reflexivity.
 Qed.
 
-Theorem selectionsort_correct: forall l, Sorted le (ss l) /\ Permutation l (ss l).
-Proof. Admitted.
+Lemma ss_permuta : forall l, Permutation l (ss l).
+Proof.
+  intro l.
+  functional induction (ss l).
+  - constructor.
+  - exfalso.
+    assert (Hne : h :: tl <> nil) by discriminate.
+    destruct (select_min_nonempty (h :: tl) Hne) as [m Hm].
+    match goal with
+    | H : select_min (h :: tl) = None |- _ =>
+        rewrite H in Hm; discriminate
+    end.
+  - transitivity (m :: remove_one m (h :: tl)).
+    + apply remove_one_perm.
+      apply select_min_in.
+      match goal with
+      | H : select_min (h :: tl) = Some m |- _ => exact H
+      end.
+    + apply perm_skip.
+      match goal with
+      | IH : Permutation (remove_one m (h :: tl)) (ss (remove_one m (h :: tl))) |- _ =>
+          exact IH
+      end.
+Qed.
 
+Theorem selectionsort_correct: forall l, Sorted le (ss l) /\ Permutation l (ss l).
+Proof.
+  intro l.
+  split.
+  - apply ss_sorted.
+  - apply ss_permuta.
+Qed.
+ 
 (** Repositório: %\url{https://github.com/flaviodemoura/selection_sort}% *)
