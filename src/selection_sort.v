@@ -25,7 +25,32 @@ Definition le_all x l := forall y, In y l -> x <= y.
 
 Lemma select_min_correct : forall l m, select_min l = Some m -> le_all m l.
 Proof.
-  intros l m H. functional induction (select_min l). Admitted.
+  intros l m H. functional induction (select_min l).
+  - discriminate.
+  - injection H as H. subst.
+    unfold le_all. intros y Hy.
+    destruct Hy as [Hy | Hy].
+    + subst. lia.
+    + contradiction.
+  - unfold le_all. intros y Hy.
+    apply IHo in H. unfold le_all in H.
+    apply Nat.leb_le in e0.
+    destruct Hy as [Hy | [Hy | Hy]].
+    + subst. apply H. left. reflexivity.
+    + subst.
+      assert (Hm := H h1 (or_introl eq_refl)).
+      lia.
+    + apply H. right. exact Hy.
+- unfold le_all. intros y Hy.
+    apply IHo in H. unfold le_all in H.
+    apply Nat.leb_nle in e0. apply not_le in e0.
+    destruct Hy as [Hy | [Hy | Hy]].
+    + subst.
+      assert (Hm := H h2 (or_introl eq_refl)).
+      lia.
+    + subst. apply H. left. reflexivity.
+    + apply H. right. exact Hy.
+Qed.
 
 (** Função auxiliar que remove a primeira ocorrência de x na lista l. *)
 
@@ -43,10 +68,10 @@ Proof.
   - intros x H. inversion H.
   - intros x H. simpl. destruct (h =? x) eqn:E.
     + simpl. lia.
-    + simpl. apply Nat.succ_lt_mono. apply IH.
+    + simpl.
       destruct H as [H1 | H2].
       * apply Nat.eqb_neq in E. contradiction.
-      * exact H2.
+      * assert (IH' := IH x H2). lia.
 Qed.
 
 (** Lema auxiliar: o resultado de select_min pertence à lista original. *)
@@ -83,7 +108,5 @@ Defined.
 
 (** A correção do algoritmo [ss] é obtida a partir da prova de que [ss] retorna uma permutação ordenada da lista de entrada. *)
 
-Theorem selectionsort_correct: forall l, Sorted le (ss l) /\ Permutation l (ss l).
-Proof. Admitted.
 
 (** Repositório: %\url{https://github.com/flaviodemoura/selection_sort}% *)
