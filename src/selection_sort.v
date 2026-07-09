@@ -3,7 +3,6 @@ Require Import Arith List Lia.
 Require Import Recdef.
 Require Import Sorted.
 Require Import Permutation.
-Require Import Recdef.
 (* end hide *)
 
 Function select_min (l : list nat) {measure length l} : option nat :=
