@@ -4,6 +4,18 @@ Projeto final da disciplina **Projeto e Análise de Algoritmos (PAA 2026/1)** �
 
 Formalização e prova de correção do algoritmo Selection Sort utilizando o assistente de provas **Rocq 9.0.1**.
 
+## Participantes
+
+| Nome                                       | Matrícula  |
+| ------------------------------------------ | ---------- |
+| Breno Temoteo de Queiroz Guimarães Elias   | 261012228  |
+| Arthur de Sá Antero                        | 212006577  |
+| Thiago Veras Rodrigues Queiroz             | 211055370  |
+
+## Vídeo de apresentação
+
+📺 [Assista aqui](COLOQUE_O_LINK_AQUI)
+
 ---
 
 ## Sobre o Projeto
