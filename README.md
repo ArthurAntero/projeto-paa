@@ -14,7 +14,7 @@ Formalização e prova de correção do algoritmo Selection Sort utilizando o as
 
 ## Vídeo de apresentação
 
-📺 [Assista aqui](COLOQUE_O_LINK_AQUI)
+📺 [Assista aqui](https://youtu.be/1lN1aJ8chd0)
 
 ---
 
